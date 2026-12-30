@@ -1,0 +1,37 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Real financial data must never land here
+/private/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Build output, logs and local databases
+dist/
+build/
+coverage/
+*.log
+*.sqlite
+*.db
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json
