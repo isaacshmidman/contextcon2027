@@ -42,8 +42,10 @@ def show_facts(_):
 
 
 def show_new_fact(args):
-    facts = parse_all(sys.stdin)
-    print(new_fact(facts, args.type, args.who, args.text, args.since, args.replaces, args.receipts).line())
+    fact = new_fact(
+        parse_all(sys.stdin), args.type, args.who, args.text, args.since, args.replaces, args.receipts, args.because
+    )
+    print(fact.line())
 
 
 def show_check(_):
@@ -79,6 +81,7 @@ def main():
         fact.add_argument(f"--{name}", required=True)
     fact.add_argument("--replaces", default="")
     fact.add_argument("--receipts", nargs="*", default=[])
+    fact.add_argument("--because", default="", help="why they chose it, required for decisions")
     command("check", show_check, "check a plan and its receipts, given JSON on stdin")
 
     args = parser.parse_args()

@@ -21,23 +21,27 @@ class FactsTest(unittest.TestCase):
 
     def test_new_fact_replaces_the_old_one_without_losing_it(self):
         facts = parse_all(SAVED)
-        change = new_fact(facts, "decision", "Maya and Jordan", "Pause the house fund", "2027-03", "DEC-1", ["MEM-1"])
+        change = new_fact(facts, "decision", "Maya and Jordan", "Pause the house fund", "2027-03", "DEC-1", ["MEM-1"], "The baby comes first")
         self.assertEqual(change.id, "DEC-2")
         self.assertEqual(parse(change.line()), change)
         self.assertEqual([fact.id for fact in active(facts + [change])], ["MEM-1", "DEC-2"])
 
     def test_cannot_replace_a_missing_or_replaced_fact(self):
         facts = parse_all(SAVED)
-        facts.append(new_fact(facts, "decision", "both", "New plan", "2027-03", "DEC-1"))
+        facts.append(new_fact(facts, "decision", "both", "New plan", "2027-03", "DEC-1", because="Things changed"))
         for old in ("DEC-1", "DEC-9"):
             with self.subTest(old=old), self.assertRaises(ValueError):
-                new_fact(facts, "decision", "both", "Another plan", "2027-04", old)
+                new_fact(facts, "decision", "both", "Another plan", "2027-04", old, because="Things changed")
 
     def test_rejects_bad_facts(self):
         for change in ({"type": "guess"}, {"text": "a | b"}, {"since": "March"}):
             values = {"type": "goal", "who": "Maya", "text": "Travel", "since": "2027-02", **change}
             with self.subTest(change=change), self.assertRaises(ValueError):
                 new_fact([], **values)
+
+    def test_a_decision_needs_a_reason(self):
+        with self.assertRaisesRegex(ValueError, "reason"):
+            new_fact([], "decision", "Maya", "Travel", "2027-02")
 
     def test_repeated_ids_are_an_error(self):
         with self.assertRaises(ValueError):
