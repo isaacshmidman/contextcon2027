@@ -1,0 +1,12 @@
+{
+  "january": {
+    "extra_credit_card": {"amount": 1300, "reason": "The card costs the most, and Jordan hates carrying debt.", "receipts": ["MEM-2", "RULE-2"]},
+    "emergency_fund": {"amount": 500, "reason": "Keep building the cushion.", "receipts": ["STATEMENT-2027-01"]},
+    "house_fund": {"amount": 800, "reason": "They want to buy a house by 2029.", "receipts": ["MEM-1"]}
+  },
+  "march": {
+    "extra_credit_card": {"amount": 1300, "reason": "Nothing about the card changed, and it is still paid off in May.", "receipts": ["MEM-2", "RULE-2"]},
+    "emergency_fund": {"amount": 1300, "reason": "Two months without Jordan's pay needs a bigger cushion.", "receipts": ["MEM-3", "MEM-4", "RULE-3"]},
+    "house_fund": {"amount": 0, "reason": "The house goal is paused until after the leave, not dropped.", "receipts": ["MEM-1", "MEM-4", "RULE-3", "RULE-4"]}
+  }
+}

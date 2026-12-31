@@ -1,0 +1,92 @@
+import argparse
+import json
+import sys
+
+from .calculator import fund_after, left_to_assign, months_to_pay_off
+from .facts import active, new_fact, parse_all
+from .plans import check_plan, compare, known_receipts, load
+
+
+def show_example(_):
+    household, plans, receipts = load("household.json"), load("plans.json"), known_receipts()
+    for plan in plans.values():
+        check_plan(plan, household, receipts)
+    print("Synthetic data. Not financial advice.\n")
+    for row in compare(plans["january"], plans["march"]):
+        mark = "CHANGED" if row["changed"] else "same"
+        name = row["line"].replace("_", " ").capitalize()
+        print(f"{name}: ${row['before']:,} -> ${row['after']:,} a month ({mark})")
+        print(f"  Why: {row['reason']}")
+        print(f"  Receipts: {', '.join(row['receipts'])}\n")
+
+
+def show_left(_):
+    print(f"${left_to_assign(load('household.json')):,} left to assign each month")
+
+
+def show_payoff(args):
+    print(f"{months_to_pay_off(args.balance, args.rate, args.payment)} monthly payments")
+
+
+def show_fund(args):
+    print(f"${fund_after(args.start, args.deposits):,.2f}")
+
+
+def show_facts(_):
+    facts = parse_all(sys.stdin)
+    current = active(facts)
+    for title, group in (("ACTIVE", current), ("REPLACED", [f for f in facts if f not in current])):
+        print(title)
+        for fact in group:
+            print(f"  {fact.line()}")
+
+
+def show_new_fact(args):
+    facts = parse_all(sys.stdin)
+    print(new_fact(facts, args.type, args.who, args.text, args.since, args.replaces, args.receipts).line())
+
+
+def show_check(_):
+    data = json.load(sys.stdin)
+    receipts = {fact.id for fact in active(parse_all(data["facts"]))}
+    receipts |= {r for r in known_receipts() if r.startswith(("RULE-", "STATEMENT-"))}
+    check_plan(data["plan"], load("household.json"), receipts)
+    print("The plan adds up, and every receipt exists")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Money math and fact checks for the planner")
+    parser.set_defaults(run=show_example)
+    commands = parser.add_subparsers()
+
+    def command(name, run, help):
+        sub = commands.add_parser(name, help=help)
+        sub.set_defaults(run=run)
+        return sub
+
+    command("example", show_example, "compare the hand-written January and March plans")
+    command("left", show_left, "money left after spending and minimum payments")
+    payoff = command("payoff", show_payoff, "payments needed to clear a debt")
+    payoff.add_argument("--balance", type=float, required=True)
+    payoff.add_argument("--rate", type=float, required=True, help="yearly rate, such as 0.22")
+    payoff.add_argument("--payment", type=float, required=True, help="total paid each month")
+    fund = command("fund", show_fund, "fund balance after monthly deposits")
+    fund.add_argument("--start", type=float, required=True)
+    fund.add_argument("--deposits", type=float, nargs="+", required=True)
+    command("facts", show_facts, "sort saved facts from stdin into active and replaced")
+    fact = command("new-fact", show_new_fact, "write the next fact, given the saved ones on stdin")
+    for name in ("type", "who", "text", "since"):
+        fact.add_argument(f"--{name}", required=True)
+    fact.add_argument("--replaces", default="")
+    fact.add_argument("--receipts", nargs="*", default=[])
+    command("check", show_check, "check a plan and its receipts, given JSON on stdin")
+
+    args = parser.parse_args()
+    try:
+        args.run(args)
+    except ValueError as error:
+        sys.exit(f"Error: {error}")
+
+
+if __name__ == "__main__":
+    main()

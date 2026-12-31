@@ -1,0 +1,11 @@
+{
+  "note": "Synthetic data. Maya and Jordan are made up.",
+  "as_of": "2027-01",
+  "monthly_income": {"Maya": 4600, "Jordan": 3400},
+  "monthly_spending": {"rent": 2200, "groceries_transport_utilities_insurance": 1900, "fun_and_extras": 900},
+  "debts": {
+    "credit_card": {"balance": 6000, "annual_rate": 0.22, "minimum_payment": 180},
+    "student_loan": {"balance": 18000, "annual_rate": 0.05, "minimum_payment": 220}
+  },
+  "savings": {"emergency_fund": 7000, "house_fund": 10000}
+}
