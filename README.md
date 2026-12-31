@@ -8,7 +8,18 @@ An entry for ContextCon, Challenge 05: Financial Planning.
 
 ## Status
 
-Brainstorming. The project idea and tech stack are not decided yet.
+Building layer 1 of a household planner. A made-up couple, Maya and Jordan, plan their money, and the plan changes when a baby is due. Every line of the plan points to the memories, rules or statements behind it.
+
+The sample household, calculator and plan comparison work. The AI agents and the Meko connection come next, so the two plans are written by hand for now.
+
+## Try it
+
+You need Python 3.10 or newer, and no extra packages. From the repo folder:
+
+```sh
+PYTHONPATH=src python3 -m planner
+python3 -m unittest discover -s tests
+```
 
 ## The problem
 
@@ -16,7 +27,7 @@ Most AI assistants forget everything when a session ends, so people have to re-e
 
 ## What we need to show
 
-- [ ] A synthetic household or small-business financial profile
+- [x] A synthetic household or small-business financial profile
 - [ ] A planning agent system connected to Meko
 - [ ] At least 3 sessions where memory carries over and the plan adapts to a life event
 - [ ] Trace-backed explanations for the key recommendations
@@ -28,7 +39,8 @@ Most AI assistants forget everything when a session ends, so people have to re-e
 | --- | --- |
 | `docs/` | The challenge brief, plus notes and decisions |
 | `data/` | Synthetic data only |
-| `src/` | Code, once the stack is chosen |
+| `src/` | Python code |
+| `tests/` | Tests for the money math and plan checks |
 
 ## Ground rules
 

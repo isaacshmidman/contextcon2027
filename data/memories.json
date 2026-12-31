@@ -1,0 +1,6 @@
+[
+  {"id": "MEM-1", "type": "goal", "who": "both", "text": "Buy a house by 2029", "since": "2027-01"},
+  {"id": "MEM-2", "type": "preference", "who": "Jordan", "text": "Hates carrying debt", "since": "2027-01"},
+  {"id": "MEM-3", "type": "life_event", "who": "both", "text": "Baby due in June 2027", "since": "2027-03"},
+  {"id": "MEM-4", "type": "constraint", "who": "Jordan", "text": "Plans two months of unpaid leave after the baby arrives", "since": "2027-03"}
+]
