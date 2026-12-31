@@ -10,11 +10,13 @@ An entry for ContextCon, Challenge 05: Financial Planning.
 
 Layer 1 is built: a household planner that runs inside [Claude Code](https://code.claude.com/docs) and remembers earlier sessions through Meko. A made-up couple, Maya and Jordan, plan their money. Every recommendation points to the memories, rules or statements behind it.
 
-Next comes the life event: the plan changes when a baby is due.
+Layer 2 adds a life event. When Maya and Jordan share that a baby is due, the planner shows the old and new plan side by side, with a receipt for each line. See [an example report](docs/examples/march-report.md).
+
+Next come four specialist agents that share the same facts.
 
 ## Try the calculator
 
-You need Python 3.10 or newer, and no extra packages. From the repo folder:
+You need Python 3.9 or newer, and no extra packages. Run `python3 --version` to check. From the repo folder:
 
 ```sh
 python3 run.py
@@ -23,30 +25,39 @@ python3 -m unittest discover -s tests
 
 The first command compares two plans that were written by hand. They are the target for the planner.
 
-## Set up Meko
+## Run the planner
 
-1. Create a free account at [Meko Cloud](https://cloud.mekodata.ai/signin).
-2. Connect Meko to Claude Code. If you already connected Meko on claude.ai and use the same account in Claude Code, check `/mcp` first, because it may already be listed. Otherwise run this and sign in through `/mcp`:
+These steps use the Claude desktop app. You need a Claude account that includes Claude Code.
 
-   ```sh
-   claude mcp add --scope user --transport http meko https://mcp.mekodata.ai/mcp
+1. **Get the files.** [Download the project](https://github.com/isaacshmidman/contextcon2027/archive/refs/heads/main.zip) and unzip it. You get a folder named `contextcon2027-main`. If you use git, clone the repo and switch to `main` instead.
+2. **Create a Meko account.** Sign up for free at [Meko Cloud](https://cloud.mekodata.ai/signin).
+3. **Set up the shared memory.** In Meko, create a datapack named `planner-that-remembers-demo`. Add `data/planning-rules.md` and `data/statements/2027-01.md` to its knowledge base.
+4. **Open the folder in Claude.** In the app's Code section, choose **Local**, then **Open a folder**, and pick the project folder.
+5. **Connect Meko.** Click **+** next to the prompt box, open the connectors option and add Meko.
+6. **Talk to the planner.** Type this and press Enter:
+
+   ```text
+   /planner It's January 2027. We're Maya and Jordan. We want a house by 2029, and Jordan hates carrying debt. What should we do with our spare money?
    ```
 
-3. In Meko, create a datapack named `planner-that-remembers-demo`.
-4. Add `data/planning-rules.md` and `data/statements/2027-01.md` to its knowledge base.
+7. **See it remember.** Start a new session in the same folder and ask something else:
 
-## Talk to the planner
+   ```text
+   /planner It's February 2027. Can we afford a $1,500 vacation in July?
+   ```
 
-Open Claude Code in the repo folder and type:
+8. **Share some news.** First add `data/statements/2027-03.md` to the knowledge base in Meko. Then start a third session:
 
-```text
-/planner It's January 2027. We're Maya and Jordan. We want a house by 2029, and Jordan hates carrying debt. What should we do with our spare money?
-```
+   ```text
+   /planner It's March 2027. We're having a baby in June, and Jordan is taking two months of unpaid leave.
+   ```
 
-Then start a new session and ask something else, such as:
+Claude may ask for permission before it uses Meko or runs the calculator.
 
-```text
-/planner It's February 2027. Can we afford a $1,500 vacation in July?
+If you use Claude Code in a terminal, open it in the project folder. Check `/mcp` to see if Meko is already listed. If it isn't, run this and sign in through `/mcp`:
+
+```sh
+claude mcp add --scope user --transport http meko https://mcp.mekodata.ai/mcp
 ```
 
 ## The problem

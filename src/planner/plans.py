@@ -21,6 +21,16 @@ def known_receipts(data=DATA):
     return memories | rules | statements
 
 
+def receipt_texts(facts, data=DATA):
+    """What each receipt says, so a report can show more than an ID."""
+    texts = {fact.id: f"{fact.who}: {fact.text} (since {fact.since})" for fact in facts}
+    rules = (data / "planning-rules.md").read_text(encoding="utf-8")
+    texts.update(re.findall(r"\*\*(RULE-\d+):\*\* (.+)", rules))
+    for path in (data / "statements").glob("*.md"):
+        texts[f"STATEMENT-{path.stem}"] = f"Household statement for {path.stem}"
+    return texts
+
+
 def check_plan(plan, household, receipts):
     """Raise an error if a plan misses money or a line has no real receipt."""
     total = sum(line["amount"] for line in plan.values())
@@ -50,3 +60,23 @@ def compare(before, after):
         }
         for name in before
     ]
+
+
+def report(title, before, after, texts):
+    """The old and new plan side by side, with every receipt written out."""
+    rows = compare(before, after)
+    out = [f"# {title}", "", "Synthetic data, not financial advice.", ""]
+    out += ["| Monthly plan | Before | After | Change |", "| --- | --- | --- | --- |"]
+    for row in rows:
+        change = row["after"] - row["before"]
+        sign = "+" if change > 0 else "-"
+        shown = f"{sign}${abs(change):,}" if change else "Same"
+        out.append(f"| {_name(row)} | ${row['before']:,} | ${row['after']:,} | {shown} |")
+    for row in rows:
+        out += ["", f"## {_name(row)}", "", row["reason"], ""]
+        out += [f"- **{receipt}:** {texts[receipt]}" for receipt in row["receipts"]]
+    return "\n".join(out) + "\n"
+
+
+def _name(row):
+    return row["line"].replace("_", " ").capitalize()

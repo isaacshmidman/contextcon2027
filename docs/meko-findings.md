@@ -10,4 +10,8 @@ Tested by hand on December 31, 2026, through Meko's connector, with made-up data
 | Does Meko also save facts from chat by itself? | Yes. It added one memory of its own after a chat turn, without our labels. | Cite only memories that have one of our IDs. |
 | Does one broad search find everything? | No. A vacation question found the statement but not the planning rules. | Search for the rules separately. |
 
-Still to test: replacing a fact after a life event, saving a plan as an artifact, and what the traces show in Meko's portal.
+A fresh session later followed the planner's steps and recalled the vacation decision from Meko. It could only guess at the reason, so every new decision now has to save one. It also needed a separate search for the statement.
+
+A March session then changed the plan after the baby news. New decisions replaced the old ones without deleting them, and the plan was saved as an artifact and fetched back by its content hash. The hash is stored in the decision, because agents can't list artifacts.
+
+Still to test: what the traces show in Meko's portal.
