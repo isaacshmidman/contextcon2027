@@ -1,5 +1,5 @@
 # Source
 
-`planner/` holds the calculator and the plan comparison. It uses Python with no extra packages.
+`planner/` holds the calculator, the plan checks and the format for saved facts. It uses Python with no extra packages.
 
-The January and March plans in `data/plans.json` are written by hand for now. They are the target the agents should reach once Meko is connected.
+The planner itself is a set of instructions in `.claude/skills/planner/SKILL.md`. It calls this code through `run.py`.
