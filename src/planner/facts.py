@@ -21,6 +21,7 @@ class Fact:
     replaces: str = ""
     receipts: tuple = ()
     because: str = ""
+    artifact: str = ""
 
     def line(self):
         parts = [self.id, self.type, self.who, self.text, f"since {self.since}"]
@@ -30,6 +31,8 @@ class Fact:
             parts.append(f"receipts {', '.join(self.receipts)}")
         if self.because:
             parts.append(f"because {self.because}")
+        if self.artifact:
+            parts.append(f"artifact {self.artifact}")
         return " | ".join(parts)
 
 
@@ -43,7 +46,7 @@ def parse(line):
         label, _, value = part.partition(" ")
         labels[label] = value
     receipts = tuple(item.strip() for item in labels.get("receipts", "").split(",") if item.strip())
-    return Fact(*parts[:4], labels.get("since", ""), labels.get("replaces", ""), receipts, labels.get("because", ""))
+    return Fact(*parts[:4], labels.get("since", ""), labels.get("replaces", ""), receipts, labels.get("because", ""), labels.get("artifact", ""))
 
 
 def parse_all(lines):
@@ -61,10 +64,10 @@ def active(facts):
     return [fact for fact in facts if fact.id not in replaced]
 
 
-def new_fact(facts, type, who, text, since, replaces="", receipts=(), because=""):
+def new_fact(facts, type, who, text, since, replaces="", receipts=(), because="", artifact=""):
     if type not in PREFIXES:
         raise ValueError(f"Type must be one of: {', '.join(PREFIXES)}")
-    if any("|" in value for value in (who, text, since, because)):
+    if any("|" in value for value in (who, text, since, because, artifact)):
         raise ValueError("A fact can't contain the | character")
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", since):
         raise ValueError("Since must be a month such as 2027-03")
@@ -74,4 +77,4 @@ def new_fact(facts, type, who, text, since, replaces="", receipts=(), because=""
         raise ValueError(f"{replaces} is not an active fact")
     prefix = PREFIXES[type]
     numbers = [int(fact.id.split("-")[1]) for fact in facts if fact.id.startswith(prefix)]
-    return Fact(f"{prefix}-{max(numbers, default=0) + 1}", type, who, text, since, replaces, tuple(receipts), because)
+    return Fact(f"{prefix}-{max(numbers, default=0) + 1}", type, who, text, since, replaces, tuple(receipts), because, artifact)

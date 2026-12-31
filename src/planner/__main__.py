@@ -4,7 +4,7 @@ import sys
 
 from .calculator import fund_after, left_to_assign, months_to_pay_off
 from .facts import active, new_fact, parse_all
-from .plans import check_plan, compare, known_receipts, load
+from .plans import check_plan, compare, known_receipts, load, receipt_texts, report
 
 
 def show_example(_):
@@ -43,17 +43,29 @@ def show_facts(_):
 
 def show_new_fact(args):
     fact = new_fact(
-        parse_all(sys.stdin), args.type, args.who, args.text, args.since, args.replaces, args.receipts, args.because
+        parse_all(sys.stdin), args.type, args.who, args.text, args.since, args.replaces, args.receipts,
+        args.because, args.artifact,
     )
     print(fact.line())
 
 
+def check_with_facts(plan, facts):
+    receipts = {fact.id for fact in active(facts)}
+    receipts |= {r for r in known_receipts() if r.startswith(("RULE-", "STATEMENT-"))}
+    check_plan(plan, load("household.json"), receipts)
+
+
 def show_check(_):
     data = json.load(sys.stdin)
-    receipts = {fact.id for fact in active(parse_all(data["facts"]))}
-    receipts |= {r for r in known_receipts() if r.startswith(("RULE-", "STATEMENT-"))}
-    check_plan(data["plan"], load("household.json"), receipts)
+    check_with_facts(data["plan"], parse_all(data["facts"]))
     print("The plan adds up, and every receipt exists")
+
+
+def show_report(_):
+    data = json.load(sys.stdin)
+    facts = parse_all(data["facts"])
+    check_with_facts(data["after"], facts)
+    print(report(data["title"], data["before"], data["after"], receipt_texts(facts)), end="")
 
 
 def main():
@@ -82,6 +94,8 @@ def main():
     fact.add_argument("--replaces", default="")
     fact.add_argument("--receipts", nargs="*", default=[])
     fact.add_argument("--because", default="", help="why they chose it, required for decisions")
+    fact.add_argument("--artifact", default="", help="content hash of the saved plan")
+    command("report", show_report, "compare two plans, given JSON on stdin")
     command("check", show_check, "check a plan and its receipts, given JSON on stdin")
 
     args = parser.parse_args()

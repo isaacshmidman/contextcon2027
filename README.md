@@ -10,7 +10,9 @@ An entry for ContextCon, Challenge 05: Financial Planning.
 
 Layer 1 is built: a household planner that runs inside [Claude Code](https://code.claude.com/docs) and remembers earlier sessions through Meko. A made-up couple, Maya and Jordan, plan their money. Every recommendation points to the memories, rules or statements behind it.
 
-Next comes the life event: the plan changes when a baby is due.
+Layer 2 adds a life event. When Maya and Jordan share that a baby is due, the planner shows the old and new plan side by side, with a receipt for each line. See [an example report](docs/examples/march-report.md).
+
+Next come four specialist agents that share the same facts.
 
 ## Try the calculator
 
@@ -42,6 +44,12 @@ These steps use the Claude desktop app. You need a Claude account that includes 
 
    ```text
    /planner It's February 2027. Can we afford a $1,500 vacation in July?
+   ```
+
+8. **Share some news.** First add `data/statements/2027-03.md` to the knowledge base in Meko. Then start a third session:
+
+   ```text
+   /planner It's March 2027. We're having a baby in June, and Jordan is taking two months of unpaid leave.
    ```
 
 Claude may ask for permission before it uses Meko or runs the calculator.

@@ -20,7 +20,7 @@ Use Meko's tools. Their names end in the names below, whatever prefix they have.
 2. Call `conversation_create` again with that `datapack_id` and a title such as "March 2027: a baby is due". Use this ID and `datapack_id` for everything else.
 3. Read every page of `memory_get_all`. Pass the memory texts, one per line, to `python3 run.py facts`. Only facts under ACTIVE are true now. REPLACED facts explain past advice.
 4. Call `context_search` with their question.
-5. Call `knowledgebase_search` twice more, once for the planning rules that fit and once for the latest monthly statement. One broad search can miss them.
+5. Call `knowledgebase_search` twice more, once for the planning rules that fit and once for the latest monthly statement. One broad search can miss them, and may call the match weak even when the facts from step 3 cover the question.
 
 If Meko fails, say so and stop. Never fill in a missing fact from this file, the repo or your own memory. The point of the demo is that facts come from Meko.
 
@@ -28,10 +28,21 @@ If Meko fails, say so and stop. Never fill in a missing fact from this file, the
 
 - Never do arithmetic yourself. Run `python3 run.py --help` to see the calculator commands.
 - Every recommendation needs a receipt: the ID of an active fact (MEM or DEC), a rule (RULE) or a statement (such as STATEMENT-2027-01). Memories without an ID can help you search, but don't cite them.
+- Take income, spending and balances from the latest statement in Meko.
 - If you can't find a receipt, ask a question instead of recommending something.
-- If the plan's amounts change, run `python3 run.py check` before showing it. Give it JSON with `facts` (the memory texts) and `plan`. Each plan line needs an `amount`, a `reason` and `receipts`.
 - When they ask why something was decided, use the reason saved after "because" in that decision. If there isn't one, say the reason wasn't saved, then explain what the receipts show.
 - Don't ask for anything Meko already told you.
+
+## When something in their life changes
+
+1. Save the news first, as life events and constraints, so it can be used as a receipt.
+2. Go through every active goal and decision. Say which ones the news affects, including any that clash with it, such as a trip planned close to the event. If the household has to choose, ask.
+3. Get the current plan. If the latest plan decision lists an artifact, fetch it with `artifact_get`. Otherwise take the amounts from the decision's text.
+4. Write the new plan with the same lines. Each line needs an `amount`, a `reason` and `receipts`. Keep a line the same unless a receipt supports changing it.
+5. Run `python3 run.py report` with JSON containing `title`, `facts` (the memory texts), `before` and `after`. It rejects a plan that doesn't add up or has a missing receipt. Show them the report.
+6. After they agree, save the new plan's JSON and the report with `artifact_put`. Then save the decision with `--replaces`, and put the plan's content hash in `--artifact`.
+
+For a first plan, check it with `python3 run.py check`, using JSON with `facts` and `plan`, and save it the same way once they agree.
 
 ## Reply
 

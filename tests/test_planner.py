@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from planner.calculator import fund_after, income_lost, left_to_assign, months_to_pay_off
-from planner.plans import check_plan, compare, known_receipts, load
+from planner.plans import check_plan, compare, known_receipts, load, receipt_texts, report
+from planner.facts import new_fact
 
 
 class PlannerTest(unittest.TestCase):
@@ -50,6 +51,17 @@ class PlannerTest(unittest.TestCase):
     def test_baby_changes_two_lines(self):
         rows = compare(self.plans["january"], self.plans["march"])
         self.assertEqual([r["line"] for r in rows if r["changed"]], ["emergency_fund", "house_fund"])
+
+    def test_report_writes_out_every_receipt(self):
+        facts = []
+        for memory in load("memories.json"):
+            facts.append(new_fact(facts, memory["type"], memory["who"], memory["text"], memory["since"]))
+        text = report("Baby news", self.plans["january"], self.plans["march"], receipt_texts(facts))
+        self.assertIn("| Emergency fund | $500 | $1,300 | +$800 |", text)
+        self.assertIn("| House fund | $800 | $0 | -$800 |", text)
+        self.assertIn("| Extra credit card | $1,300 | $1,300 | Same |", text)
+        self.assertIn("- **MEM-3:** both: Baby due in June 2027 (since 2027-03)", text)
+        self.assertIn("- **RULE-3:** When a drop in income", text)
 
 
 if __name__ == "__main__":
